@@ -817,7 +817,7 @@ function entryRow(entry, preview) {
   const url = originalUrl(entry);
   const description = [entry.category, entry.source].filter(Boolean).join(' · ');
   copy.append(make('span',titleOf(entry),'row-title'));
-  if (listMode === 'preview') copy.append(make('span',description,'row-preview'));
+  if (listMode === 'preview' && description) copy.append(make('span',description,'row-preview'));
   row.append(tile,copy,make('span',entry.priority === '핵심' ? '★' : '', 'row-star'));
   const item = make('div',undefined,'entry-item');
   item.append(row);
@@ -1110,7 +1110,14 @@ function render() {
   $('view-title').textContent = category || headings[view];
   if($('mobile-current-category')) $('mobile-current-category').textContent = category || headings[view];
   const uncategorizedCount = data.entries.filter(entry => !entry.category).length;
-  $('views').replaceChildren(...Object.entries(headings).map(([name,label]) => navButton(label, view === name,() => navigate(name),name, name === 'uncategorized' ? uncategorizedCount : undefined)));
+  const viewNodes = [];
+  for (const [name, label] of Object.entries(headings)) {
+    viewNodes.push(navButton(label, view === name && !category, () => navigate(name), name, name === 'uncategorized' ? uncategorizedCount : undefined));
+    if (name === 'all') {
+      viewNodes.push(buildSidebarAllModes());
+    }
+  }
+  $('views').replaceChildren(...viewNodes);
   const counts = new Map();
   for (const entry of data.entries) {
     if (entry.category) {
@@ -1773,3 +1780,72 @@ window.addEventListener('popstate', event => {
     }
   }
 });
+
+// v2.17 좌측 '전체 기록' 하단 보기 모드(제목 / 미리보기 / 타일 / 설정) 바
+function setAllRecordsMode(mode) {
+  listMode = mode;
+  try { localStorage.setItem(listModeKey, mode); } catch {}
+  navigate('all');
+}
+
+function buildSidebarAllModes() {
+  const bar = make('div', undefined, 'sidebar-all-modes');
+  bar.setAttribute('role', 'group');
+  bar.setAttribute('aria-label', '전체 기록 표시 방식');
+  const isAll = view === 'all' && !category;
+
+  const btnTitle = button('제목', () => setAllRecordsMode('title'), 'tab');
+  btnTitle.setAttribute('aria-pressed', String(isAll && listMode === 'title'));
+
+  const btnPreview = button('미리보기', () => setAllRecordsMode('preview'), 'tab');
+  btnPreview.setAttribute('aria-pressed', String(isAll && listMode === 'preview'));
+
+  const btnTile = button('', () => setAllRecordsMode('tile'), 'tab icon-tab');
+  btnTile.setAttribute('aria-label', '전체 기록 타일 보기');
+  btnTile.title = '타일 보기';
+  btnTile.setAttribute('aria-pressed', String(isAll && listMode === 'tile'));
+  btnTile.innerHTML = '<svg viewBox="0 0 20 20" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><rect x="2.5" y="2.5" width="6" height="6" rx="1.5"/><rect x="11.5" y="2.5" width="6" height="6" rx="1.5"/><rect x="2.5" y="11.5" width="6" height="6" rx="1.5"/><rect x="11.5" y="11.5" width="6" height="6" rx="1.5"/></svg>';
+
+  const wrap = make('div', undefined, 'tile-settings-wrap');
+  const btnGear = button('', e => {
+    e.stopPropagation();
+    const opening = pop.hidden;
+    pop.hidden = !opening;
+    btnGear.setAttribute('aria-expanded', String(opening));
+  }, 'tab icon-tab');
+  btnGear.setAttribute('aria-label', '타일 열 개수 설정');
+  btnGear.title = '열 개수 설정';
+  btnGear.setAttribute('aria-expanded', 'false');
+  btnGear.innerHTML = '<svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>';
+
+  const pop = make('div', undefined, 'tile-settings-popover');
+  pop.hidden = true;
+  pop.addEventListener('click', e => e.stopPropagation());
+  pop.append(make('label', '가로 타일 개수 (1~10)'));
+  const presets = make('div', undefined, 'tile-cols-presets');
+  for (const n of [2, 3, 4, 5, 6]) {
+    const pBtn = button(String(n), () => {
+      tileCols = n;
+      try { localStorage.setItem(tileColsKey, String(tileCols)); } catch {}
+      document.documentElement.style.setProperty('--tile-cols', String(tileCols));
+      if ($('tile-cols-input')) $('tile-cols-input').value = String(tileCols);
+      pop.hidden = true;
+      btnGear.setAttribute('aria-expanded', 'false');
+      setAllRecordsMode('tile');
+    }, 'quiet tile-preset');
+    pBtn.setAttribute('aria-pressed', String(tileCols === n));
+    presets.append(pBtn);
+  }
+  pop.append(presets);
+  wrap.append(btnGear, pop);
+
+  document.addEventListener('click', () => {
+    if (!pop.hidden) {
+      pop.hidden = true;
+      btnGear.setAttribute('aria-expanded', 'false');
+    }
+  }, { once: true });
+
+  bar.append(btnTitle, btnPreview, btnTile, wrap);
+  return bar;
+}
