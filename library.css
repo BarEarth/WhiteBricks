@@ -695,3 +695,27 @@ input,select,textarea{border-radius:10px;border-color:var(--line)}
   height:22px;
   display:block;
 }
+
+/* v2.15 Vertically center icon with text block cleanly */
+.entry-row{
+  align-items:center!important;
+}
+.tile{
+  align-self:center;
+  line-height:1;
+}
+.row-copy{
+  display:flex;
+  flex-direction:column;
+  justify-content:center;
+  gap:3px;
+  min-width:0;
+}
+.row-title{
+  line-height:1.3;
+  margin:0;
+}
+.row-preview{
+  line-height:1.25;
+  margin:0;
+}
