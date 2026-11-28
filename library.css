@@ -719,3 +719,30 @@ input,select,textarea{border-radius:10px;border-color:var(--line)}
   line-height:1.25;
   margin:0;
 }
+
+/* v2.16 Uniform centering for all type icons (X, news, thought, link) */
+.tile{
+  display:inline-flex!important;
+  align-items:center!important;
+  justify-content:center!important;
+  align-self:center!important;
+  padding:0!important;
+  margin:0!important;
+  line-height:1!important;
+}
+.tile svg{
+  width:15px;
+  height:15px;
+  display:block;
+  flex-shrink:0;
+}
+.tile-thumb-badge{
+  display:flex!important;
+  align-items:center!important;
+  justify-content:center!important;
+}
+.tile-thumb-badge svg{
+  width:24px;
+  height:24px;
+  display:block;
+}
