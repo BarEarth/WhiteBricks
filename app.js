@@ -521,9 +521,19 @@ function button(text, callback, className = 'quiet') {
   el.addEventListener('click',callback);
   return el;
 }
+function syncComposerStar() {
+  const starBtn = $('composer-star');
+  if (!starBtn) return;
+  const active = fields.priority.value === '핵심';
+  starBtn.setAttribute('aria-pressed', String(active));
+  starBtn.textContent = active ? '★' : '☆';
+  starBtn.title = active ? '중요 해제' : '중요 표시';
+}
 function resetComposer() {
   editId = null;
   form.reset();
+  fields.priority.value = '미분류';
+  syncComposerStar();
   draftImages = [];
   renderDraftPhotos();
   fields.date.value = $('filter-date').value || today();
@@ -714,6 +724,7 @@ function edit(entry) {
   for (const name of ['title','content','url','source','thought','category','type','priority','date','published']) {
     fields[name].value = entry[name];
   }
+  syncComposerStar();
   $('details').open = true;
   $('cancel').textContent = '편집 취소';
   showComposer(true,true);
@@ -726,7 +737,7 @@ function changePriority(entry) {
   const priority = entry.priority === '핵심' ? '미분류' : '핵심';
   const next = {...data, entries:data.entries.map(item => item.id === entry.id ? {...item,priority} : item)};
   if (persist(next)) {
-    if (editId === entry.id) fields.priority.value = priority;
+    if (editId === entry.id) { fields.priority.value = priority; syncComposerStar(); }
     render();
     message('중요도를 변경했습니다.');
   }
@@ -930,6 +941,7 @@ function tileCard(entry, preview) {
   const url = originalUrl(entry);
   const postId = xPostId(url) || xPostIn(entry.content);
   const thumbUrl = tileThumbUrl(entry);
+  const typedText = withoutOriginalLink(entry, entry.content) || withoutOriginalLink(entry, entry.thought);
   const card = make('article', undefined, 'tile-card');
   card.setAttribute('aria-pressed', String(activeId === entry.id));
 
@@ -944,27 +956,38 @@ function tileCard(entry, preview) {
     $('back-list')?.focus();
   }
 
+  // Header (title + category/date) ALWAYS on top
+  const headerBtn = button('', openDetail, 'tile-card-head');
+  headerBtn.style.padding = '0';
+  const header = make('div', undefined, 'tile-header');
+  header.style.width = '100%';
+  header.append(make('div', (entry.priority === '핵심' ? '★ ' : '') + titleOf(entry), 'tile-title'));
+  const metaText = [entry.category || '미분류', entry.date].filter(Boolean).join(' · ');
+  header.append(make('div', metaText, 'tile-meta'));
+  headerBtn.append(header);
+  card.append(headerBtn);
+
+  // 1. Typed text preview FIRST (if present)
+  if (typedText) {
+    const textBtn = button('', openDetail, 'tile-card-main');
+    textBtn.style.height = 'auto';
+    const textBox = make('div', typedText, 'tile-text-preview');
+    textBtn.append(textBox);
+    card.append(textBtn);
+  }
+
+  // 2. Original link / media preview NEXT
   if (postId && !entry.images?.length) {
     const xWrap = make('div', undefined, 'tile-x-wrap');
     const embed = make('div', undefined, 'x-preview x-preview-tile');
     embed.id = 'tile-x-' + entry.id;
     xWrap.append(embed);
     showXPost(embed, postId);
-    const bodyBtn = button('', openDetail, 'tile-card-head');
-    const body = make('div', undefined, 'tile-body');
-    body.style.padding = '0';
-    body.append(make('div', (entry.priority === '핵심' ? '★ ' : '') + titleOf(entry), 'tile-title'));
-    const metaText = [entry.category || '미분류', entry.date].filter(Boolean).join(' · ');
-    body.append(make('div', metaText, 'tile-meta'));
-    bodyBtn.append(body);
-    card.append(xWrap, bodyBtn, createTileMenu(card, entry, preview));
-    return card;
-  }
-
-  const mainBtn = button('', openDetail, 'tile-card-main');
-  const thumb = make('div', undefined, 'tile-thumb');
-  const [glyph, style] = tileStyles[entry.type] || ['↗', 'link'];
-  if (thumbUrl) {
+    card.append(xWrap);
+  } else if (thumbUrl) {
+    const mediaBtn = button('', openDetail, 'tile-card-main');
+    const thumb = make('div', undefined, 'tile-thumb');
+    const [glyph, style] = tileStyles[entry.type] || ['↗', 'link'];
     const img = make('img');
     img.src = thumbUrl;
     img.alt = titleOf(entry);
@@ -974,16 +997,25 @@ function tileCard(entry, preview) {
       thumb.prepend(make('span', glyph, 'tile-thumb-badge ' + style));
     };
     thumb.append(img);
-  } else {
+    mediaBtn.append(thumb);
+    card.append(mediaBtn);
+  } else if (url) {
+    const linkBtn = button('', openDetail, 'tile-card-main');
+    linkBtn.style.height = 'auto';
+    let displayLink = url;
+    try { displayLink = new URL(url).hostname + new URL(url).pathname; } catch {}
+    linkBtn.append(make('div', '↗ ' + displayLink, 'tile-link-preview'));
+    card.append(linkBtn);
+  } else if (!typedText) {
+    const fallbackBtn = button('', openDetail, 'tile-card-main');
+    const thumb = make('div', undefined, 'tile-thumb');
+    const [glyph, style] = tileStyles[entry.type] || ['✎', 'thought'];
     thumb.append(make('span', glyph, 'tile-thumb-badge ' + style));
+    fallbackBtn.append(thumb);
+    card.append(fallbackBtn);
   }
-  if (entry.priority === '핵심') thumb.append(make('span', '★', 'tile-star'));
-  const body = make('div', undefined, 'tile-body');
-  body.append(make('div', titleOf(entry), 'tile-title'));
-  const metaText = [entry.category || '미분류', entry.date].filter(Boolean).join(' · ');
-  body.append(make('div', metaText, 'tile-meta'));
-  mainBtn.append(thumb, body);
-  card.append(mainBtn, createTileMenu(card, entry, preview));
+
+  card.append(createTileMenu(card, entry, preview));
   return card;
 }
 function showReader(entry, preview, retryFailed = false) {
@@ -1113,21 +1145,72 @@ function render() {
   }
   if (!rows.some(entry => entry.id === activeId)) activeId = rows[0].id;
   showReader(rows.find(entry => entry.id === activeId),false);
-  if (listMode === 'tile') {
-    const grid = make('div', undefined, 'tile-grid');
-    for (const entry of rows) grid.append(tileCard(entry, false));
-    records.append(grid);
-  } else {
-    let last = '';
-    for (const entry of rows) {
-      if (entry.date !== last) {
-        const heading = make('h2',dateLabel(entry.date),'group-title');
-        heading.append(make('span',entry.date));
-        records.append(heading);
-        last = entry.date;
+  startPaginatedRender(records, rows);
+}
+
+let activeScrollObserver = null;
+let activeScrollCleanup = null;
+function startPaginatedRender(records, rows) {
+  if (activeScrollObserver) { activeScrollObserver.disconnect(); activeScrollObserver = null; }
+  if (activeScrollCleanup) { activeScrollCleanup(); activeScrollCleanup = null; }
+
+  const pageSize = listMode === 'title' ? 50 : listMode === 'tile' ? 9 : 10;
+  let rendered = 0;
+  let lastDate = '';
+  const container = listMode === 'tile' ? make('div', undefined, 'tile-grid') : records;
+  if (listMode === 'tile') records.append(container);
+
+  const sentinel = make('div', '', 'scroll-sentinel');
+  records.append(sentinel);
+
+  function renderNextBatch() {
+    if (rendered >= rows.length) return;
+    const end = Math.min(rows.length, rendered + pageSize);
+    for (let i = rendered; i < end; i++) {
+      const entry = rows[i];
+      if (listMode === 'tile') {
+        container.append(tileCard(entry, false));
+      } else {
+        if (entry.date !== lastDate) {
+          const heading = make('h2', dateLabel(entry.date), 'group-title');
+          heading.append(make('span', entry.date));
+          records.insertBefore(heading, sentinel);
+          lastDate = entry.date;
+        }
+        records.insertBefore(entryRow(entry, false), sentinel);
       }
-      records.append(entryRow(entry,false));
     }
+    rendered = end;
+    if (rendered >= rows.length) {
+      sentinel.hidden = true;
+      if (activeScrollObserver) { activeScrollObserver.disconnect(); activeScrollObserver = null; }
+      if (activeScrollCleanup) { activeScrollCleanup(); activeScrollCleanup = null; }
+    } else {
+      sentinel.hidden = false;
+      sentinel.textContent = '스크롤하여 더 보기 (' + rendered + ' / ' + rows.length + ')';
+    }
+  }
+
+  renderNextBatch();
+
+  if (rendered < rows.length) {
+    const listPane = document.querySelector('.list-pane');
+    if ('IntersectionObserver' in window) {
+      activeScrollObserver = new IntersectionObserver(entries => {
+        if (entries.some(e => e.isIntersecting)) renderNextBatch();
+      }, { root: mobileLayout.matches ? null : listPane, rootMargin: '240px' });
+      activeScrollObserver.observe(sentinel);
+    }
+    const onScroll = () => {
+      const rect = sentinel.getBoundingClientRect();
+      if (rect.top <= window.innerHeight + 240) renderNextBatch();
+    };
+    listPane?.addEventListener('scroll', onScroll, { passive: true });
+    window.addEventListener('scroll', onScroll, { passive: true });
+    activeScrollCleanup = () => {
+      listPane?.removeEventListener('scroll', onScroll);
+      window.removeEventListener('scroll', onScroll);
+    };
   }
 }
 
@@ -1608,5 +1691,13 @@ if ($('brand-home')) {
   $('brand-home').addEventListener('click', () => {
     if (!form.hidden) showComposer(false);
     navigate('all');
+  });
+}
+
+// v2.13 새 글 작성 중요도 별표시 토글
+if ($('composer-star')) {
+  $('composer-star').addEventListener('click', () => {
+    fields.priority.value = fields.priority.value === '핵심' ? '미분류' : '핵심';
+    syncComposerStar();
   });
 }

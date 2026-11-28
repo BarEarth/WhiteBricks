@@ -565,3 +565,104 @@ input,select,textarea{border-radius:10px;border-color:var(--line)}
   .shell[data-menu=true] .tile-menu-wrap{visibility:hidden!important;pointer-events:none!important}
   .top-view-title{display:none!important}
 }
+
+/* v2.13 Composer quick bar (left category, right star), tile header on top, text+link preview, lazy scroll */
+.composer-quick-bar{
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:10px;
+  margin-top:8px;
+}
+.composer-quick-cat{
+  display:flex;
+  align-items:center;
+  gap:6px;
+  min-width:0;
+  flex:1;
+}
+.composer-quick-cat label{
+  font-size:12px;
+  font-weight:700;
+  color:var(--muted);
+  white-space:nowrap;
+}
+.composer-quick-cat select{
+  min-width:120px;
+  max-width:220px;
+  padding:5px 8px;
+  font-size:12px;
+}
+.composer-star-btn{
+  display:inline-flex;
+  align-items:center;
+  justify-content:center;
+  width:34px;
+  height:34px;
+  padding:0;
+  border:1px solid var(--line);
+  border-radius:999px;
+  background:var(--white);
+  color:var(--muted);
+  font-size:19px;
+  line-height:1;
+  flex-shrink:0;
+  transition:color .15s ease, border-color .15s ease, background .15s ease, transform .12s ease;
+}
+.composer-star-btn:hover{background:var(--tint);transform:scale(1.06)}
+.composer-star-btn[aria-pressed=true]{
+  color:#eab308;
+  border-color:#eab30880;
+  background:#eab30818;
+}
+[data-theme=dark] .composer-star-btn[aria-pressed=true]{
+  color:#facc15;
+  border-color:#facc1580;
+  background:#facc151f;
+}
+
+/* Tile card: header on top, preview below */
+.tile-header{
+  padding:10px 38px 8px 11px;
+  display:grid;
+  gap:3px;
+  min-width:0;
+  border-bottom:1px solid var(--line);
+}
+.tile-card .tile-thumb,
+.tile-card .tile-x-wrap{
+  border-radius:0 0 13px 13px;
+}
+.tile-text-preview{
+  padding:10px 11px;
+  font-size:12.5px;
+  line-height:1.55;
+  color:var(--ink);
+  white-space:pre-wrap;
+  overflow-wrap:anywhere;
+  display:-webkit-box;
+  -webkit-line-clamp:5;
+  -webkit-box-orient:vertical;
+  overflow:hidden;
+}
+.tile-text-preview + .tile-thumb,
+.tile-text-preview + .tile-x-wrap,
+.tile-text-preview + .tile-link-preview{
+  border-top:1px solid var(--line);
+}
+.tile-link-preview{
+  padding:7px 11px 9px;
+  font-size:11px;
+  color:var(--accent);
+  background:var(--list);
+  white-space:nowrap;
+  overflow:hidden;
+  text-overflow:ellipsis;
+  border-radius:0 0 13px 13px;
+}
+.scroll-sentinel{
+  padding:14px 16px 24px;
+  text-align:center;
+  font-size:12px;
+  color:var(--muted);
+}
