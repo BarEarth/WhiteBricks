@@ -673,7 +673,21 @@ function deleteCategory(name) {
   renderCategoryManager();
   categoryStatus('카테고리를 삭제했습니다. 연결된 기록은 미분류로 이동했습니다.');
 }
-function navigate(next, shelf = '') {
+function pushHistoryState(detailOverride, replace = false) {
+  try {
+    const st = {
+      wb: true,
+      view,
+      category,
+      detail: detailOverride !== undefined ? detailOverride : (shell.dataset.detail === 'true'),
+      activeId
+    };
+    if (replace) history.replaceState(st, '');
+    else history.pushState(st, '');
+  } catch {}
+}
+function navigate(next, shelf = '', fromPop = false) {
+  const changed = view !== next || category !== shelf || shell.dataset.detail === 'true';
   view = next;
   category = shelf;
   activeId = null;
@@ -688,6 +702,7 @@ function navigate(next, shelf = '') {
     fields.date.value = today();
   }
   render();
+  if (!fromPop && changed) pushHistoryState(false, false);
 }
 const svgIcons = {
   all: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="16" rx="3"/><path d="M7 9h10M7 13h10M7 17h6"/></svg>',
@@ -755,12 +770,20 @@ function remove(entry) {
   }, {once:true});
   deleteDialog.showModal();
 }
+const linkSvgIcon = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/></svg>';
 const tileStyles = {
   X:['𝕏','x'],
   뉴스:['▤','news'],
   '내 생각':['✎','thought'],
-  '기타 링크':['↗','link']
+  '기타 링크':[linkSvgIcon,'link']
 };
+function makeTileBadge(entryType, baseClass) {
+  const [glyph, style] = tileStyles[entryType] || [linkSvgIcon, 'link'];
+  const el = make('span', undefined, baseClass + ' ' + style);
+  if (typeof glyph === 'string' && glyph.startsWith('<svg')) el.innerHTML = glyph;
+  else el.textContent = glyph;
+  return el;
+}
 const examples = [
   {id:'sample-power', type:'X', category:'AI 인프라', priority:'핵심', source:'현장 관찰', title:'변압기 납기 관련 현장 메모',
     content:'일부 현장에서 변압기 인도 일정이 늦어졌다는 언급을 발견했다. 같은 이야기가 서로 다른 현장에서도 반복되는지 찾아볼 것.',
@@ -774,17 +797,19 @@ const examples = [
 ];
 function entryRow(entry, preview) {
   const row = button('',() => {
+    const prevId = activeId;
+    const wasDetail = shell.dataset.detail === 'true';
     activeId = entry.id;
     const records = $('records');
     records.querySelector('[aria-pressed=true]')?.setAttribute('aria-pressed','false');
     row.setAttribute('aria-pressed','true');
     shell.dataset.detail = 'true';
+    if (!wasDetail || prevId !== entry.id) pushHistoryState(true, false);
     showReader(entry,preview,true);
     if (mobileLayout.matches) $('back-list').focus();
   },'entry-row');
   row.setAttribute('aria-pressed',String(activeId === entry.id));
-  const [glyph,style] = tileStyles[entry.type];
-  const tile = make('span',glyph,'tile ' + style);
+  const tile = makeTileBadge(entry.type, 'tile');
   tile.setAttribute('aria-hidden','true');
   const copy = make('span',undefined,'row-copy');
   const url = originalUrl(entry);
@@ -947,11 +972,14 @@ function tileCard(entry, preview) {
 
   function openDetail() {
     closeAllTileMenus();
+    const prevId = activeId;
+    const wasDetail = shell.dataset.detail === 'true';
     activeId = entry.id;
     const records = $('records');
     records.querySelector('[aria-pressed=true]')?.setAttribute('aria-pressed', 'false');
     card.setAttribute('aria-pressed', 'true');
     shell.dataset.detail = 'true';
+    if (!wasDetail || prevId !== entry.id) pushHistoryState(true, false);
     showReader(entry, preview, true);
     $('back-list')?.focus();
   }
@@ -987,14 +1015,13 @@ function tileCard(entry, preview) {
   } else if (thumbUrl) {
     const mediaBtn = button('', openDetail, 'tile-card-main');
     const thumb = make('div', undefined, 'tile-thumb');
-    const [glyph, style] = tileStyles[entry.type] || ['↗', 'link'];
     const img = make('img');
     img.src = thumbUrl;
     img.alt = titleOf(entry);
     img.loading = 'lazy';
     img.onerror = () => {
       img.remove();
-      thumb.prepend(make('span', glyph, 'tile-thumb-badge ' + style));
+      thumb.prepend(makeTileBadge(entry.type, 'tile-thumb-badge'));
     };
     thumb.append(img);
     mediaBtn.append(thumb);
@@ -1009,8 +1036,7 @@ function tileCard(entry, preview) {
   } else if (!typedText) {
     const fallbackBtn = button('', openDetail, 'tile-card-main');
     const thumb = make('div', undefined, 'tile-thumb');
-    const [glyph, style] = tileStyles[entry.type] || ['✎', 'thought'];
-    thumb.append(make('span', glyph, 'tile-thumb-badge ' + style));
+    thumb.append(makeTileBadge(entry.type, 'tile-thumb-badge'));
     fallbackBtn.append(thumb);
     card.append(fallbackBtn);
   }
@@ -1045,7 +1071,7 @@ function showReader(entry, preview, retryFailed = false) {
   }
   const meta = make('div',undefined,'reader-meta');
   meta.append(make('span',entry.type,'tag'),make('span',entry.category || '미분류'),
-    make('span',entry.priority,entry.priority === '핵심' ? 'tag strong' : 'tag'));
+    make('span',entry.priority === '핵심' ? '중요' : entry.priority,entry.priority === '핵심' ? 'tag strong' : 'tag'));
   if (preview) meta.append(make('span','예시 기록','sample-mark'));
   article.append(meta,make('h2',titleOf(entry)));
   const info = [entry.source || (url ? new URL(url).hostname : ''),entry.date && '읽은 날 ' + entry.date,entry.published && '게시일 ' + entry.published].filter(Boolean);
@@ -1069,7 +1095,7 @@ function showReader(entry, preview, retryFailed = false) {
   }
   if (postId) actions.append(button('X 카드 새로고침',() => showXPost(readerPreview,postId,true)));
   if (!preview) {
-    actions.append(button(entry.priority === '핵심' ? '★ 핵심 해제' : '☆ 핵심 표시',() => changePriority(entry)),
+    actions.append(button(entry.priority === '핵심' ? '★ 중요 해제' : '☆ 중요 표시',() => changePriority(entry)),
       button('편집',() => edit(entry)),button('삭제',() => remove(entry)));
   }
 }
@@ -1434,6 +1460,10 @@ $('cancel').addEventListener('click',() => {
   $('add-entry').focus();
 });
 $('back-list').addEventListener('click',() => {
+  if (history.state?.wb && history.state?.detail) {
+    history.back();
+    return;
+  }
   shell.dataset.detail = 'false';
   $('records').querySelector('[aria-pressed=true]')?.focus();
 });
@@ -1701,3 +1731,43 @@ if ($('composer-star')) {
     syncComposerStar();
   });
 }
+
+// v2.14 Chrome 뒤로가기 시 WhiteBricks 마지막 본 페이지로 복귀
+pushHistoryState(false, true);
+window.addEventListener('popstate', event => {
+  const st = event.state;
+  closeAllTileMenus();
+  if (shell.dataset.menu === 'true') setShelfMenu(false);
+  if (!st || !st.wb) {
+    if (shell.dataset.detail === 'true') shell.dataset.detail = 'false';
+    return;
+  }
+  const nextView = st.view || 'all';
+  const nextCat = st.category || '';
+  const samePage = nextView === view && nextCat === category;
+  if (!st.detail) {
+    shell.dataset.detail = 'false';
+    if (!samePage) {
+      navigate(nextView, nextCat, true);
+    } else if (st.activeId && st.activeId !== activeId) {
+      activeId = st.activeId;
+      const found = data.entries.find(e => e.id === activeId);
+      if (found) showReader(found, false, false);
+    }
+  } else {
+    if (!samePage) {
+      view = nextView;
+      category = nextCat;
+      activeId = st.activeId || null;
+      render();
+    }
+    activeId = st.activeId || activeId;
+    const found = data.entries.find(e => e.id === activeId) || examples.find(e => e.id === activeId);
+    if (found) {
+      shell.dataset.detail = 'true';
+      showReader(found, !data.entries.some(e => e.id === found.id), false);
+    } else {
+      shell.dataset.detail = 'false';
+    }
+  }
+});

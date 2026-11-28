@@ -666,3 +666,32 @@ input,select,textarea{border-radius:10px;border-color:var(--line)}
   font-size:12px;
   color:var(--muted);
 }
+
+/* v2.14 80% compact type icons (X, link, news, thought) & SVG link icon */
+.entry-row{grid-template-columns:30px minmax(0,1fr) auto}
+.tile{
+  width:29px;
+  height:29px;
+  border-radius:8px;
+  font-size:13px;
+}
+.tile svg{
+  width:14px;
+  height:14px;
+  display:block;
+}
+.feed-preview{padding-left:53px}
+@media(max-width:790px){
+  .feed-preview{padding-left:52px}
+}
+@media(max-width:390px){
+  .feed-preview{padding-left:47px}
+}
+.tile-thumb-badge{
+  font-size:clamp(14px, 2.4vw, 22px);
+}
+.tile-thumb-badge svg{
+  width:22px;
+  height:22px;
+  display:block;
+}
