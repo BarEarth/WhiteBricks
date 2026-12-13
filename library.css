@@ -817,3 +817,155 @@ input,select,textarea{border-radius:10px;border-color:var(--line)}
   top:calc(100% + 6px);
   z-index:60;
 }
+
+/* Record composer */
+.composer.composer-card {
+  --editor-surface: #f6f7fa;
+  --editor-border: #e2e5ed;
+  --editor-action: #4d3fc1;
+  padding: 0;
+  border: 1px solid var(--editor-border);
+  border-radius: 20px;
+  background: var(--white);
+  box-shadow: 0 8px 25px #2026430d;
+  container-type: inline-size;
+}
+[data-theme=dark] .composer.composer-card {
+  --editor-surface: #17171e;
+  --editor-border: #333342;
+  --editor-action: #6655da;
+}
+.composer-card .composer-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 10px clamp(10px, 4cqi, 18px);
+  border-bottom: 1px solid var(--editor-border);
+}
+.composer-heading h2 {
+  margin: 0;
+  font-size: 16px;
+  letter-spacing: -.035em;
+  overflow-wrap: anywhere;
+}
+.composer-card .composer-submit {
+  flex: none;
+  min-height: 44px;
+  padding: 0 14px;
+  border: 0;
+  border-radius: 999px;
+  background: linear-gradient(115deg, var(--editor-action), #984078);
+  color: #fff;
+}
+.composer-card .composer-submit:hover { filter: brightness(1.1); }
+.composer-card .composer-submit:disabled { opacity: .55; }
+.composer-body { padding: 12px clamp(10px, 4cqi, 18px); }
+.composer-card .composer-head {
+  flex-wrap: wrap;
+  margin: 0 0 2px;
+}
+.composer-card .composer-title-input {
+  flex-basis: 7rem;
+  border: 0;
+  padding: 9px 2px;
+  background: transparent;
+  font-size: 17px;
+}
+.composer-card .paste-link {
+  min-height: 44px;
+  border-radius: 999px;
+  color: var(--ink);
+  background: var(--editor-surface);
+  font-size: 12px;
+  font-weight: 650;
+}
+.composer-card .composer-content-wrap textarea {
+  min-height: 138px;
+  padding: 10px 2px;
+  border: 0;
+  border-radius: 6px;
+  background: transparent;
+  font-size: 16px;
+  line-height: 1.6;
+}
+.composer-card textarea::placeholder { color: var(--muted); }
+.composer-card .composer-quick-bar {
+  margin-top: 6px;
+  padding: 10px 0;
+  border-top: 1px solid var(--editor-border);
+}
+.composer-card .composer-quick-cat {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+}
+.composer-card .composer-quick-cat select {
+  width: 100%;
+  max-width: 220px;
+  min-width: 0;
+}
+.composer-card .composer-star-btn,
+.composer-card :is(select, .fields input, .fields textarea) {
+  min-height: 44px;
+  border-color: var(--editor-border);
+  border-radius: 12px;
+  background: var(--editor-surface);
+}
+.composer-card .composer-star-btn { width: 44px; }
+.composer-card .composer-star-btn[aria-pressed=true] { background: #eab30822; }
+.composer-card .photo-attach-toolbar {
+  flex-wrap: wrap;
+  margin: 0 0 10px;
+}
+.composer-photo-control { position: relative; }
+.composer-photo-control input {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  opacity: 0;
+  cursor: pointer;
+}
+.composer-photo-control input:focus-visible + label {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+.composer-card .photo-attach-toolbar label {
+  min-height: 44px;
+  border: 1px solid var(--editor-border);
+  border-radius: 999px;
+  background: var(--editor-surface);
+}
+.composer-card .draft-photos {
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 66px), 1fr));
+  max-width: 440px;
+  margin-bottom: 12px;
+}
+.composer-card .draft-photos .photo-card { width: 100%; border-radius: 12px; }
+.composer-card .draft-photos .remove-photo { min-width: 36px; min-height: 36px; }
+.composer-card details { border-top: 1px solid var(--editor-border); }
+.composer-card summary {
+  margin: 0;
+  min-height: 44px;
+  padding: 12px 2px;
+  color: var(--ink);
+  font-size: 13px;
+  font-weight: 650;
+}
+.composer-card .fields { gap: 10px; }
+.composer-card .fields label { font-size: 12px; }
+.composer-card .foot {
+  gap: 6px;
+  flex-wrap: wrap;
+  margin-top: 8px;
+  border-top: 1px solid var(--editor-border);
+}
+.composer-card .foot button { min-height: 44px; }
+
+@container (max-width: 300px) {
+  .composer-card .fields { grid-template-columns: minmax(0, 1fr); }
+}
+@media (max-width: 790px) {
+  .composer-card :is(.composer-quick-cat select, .fields input, .fields select, .fields textarea) {
+    font-size: 16px;
+  }
+}
