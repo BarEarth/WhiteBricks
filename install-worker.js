@@ -12,7 +12,7 @@ self.addEventListener('fetch',event => {
   event.respondWith(fetch(request).catch(() => new Response(
     '<!doctype html><html lang="ko"><meta charset="utf-8">' +
     '<meta name="viewport" content="width=device-width,initial-scale=1">' +
-    '<title>나의 읽기 서가</title><main><h1>연결이 필요합니다</h1>' +
+    '<title>WhiteBricks</title><main><h1>연결이 필요합니다</h1>' +
     '<p>인터넷에 연결한 뒤 페이지를 새로고침해 주세요.</p></main></html>',
     {status:503,headers:{'Content-Type':'text/html; charset=utf-8','Cache-Control':'no-store'}}
   )));

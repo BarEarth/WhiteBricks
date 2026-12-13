@@ -5,10 +5,11 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#f0f1f2">
 <meta name="referrer" content="strict-origin-when-cross-origin">
-<link rel="manifest" href="./library.webmanifest?v=4" crossorigin="use-credentials">
+<link rel="manifest" href="./library.webmanifest?v=5" crossorigin="use-credentials">
 <link rel="icon" type="image/png" sizes="192x192" href="./library-192.png?v=4">
 <link rel="apple-touch-icon" href="./library-192.png?v=4">
-<title>나의 읽기 서가</title>
+<meta name="apple-mobile-web-app-title" content="WhiteBricks">
+<title>WhiteBricks</title>
 <link rel="stylesheet" as="style" crossorigin href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css">
 <link rel="stylesheet" href="library.css?v=38">
 </head>
@@ -17,7 +18,7 @@
 <header class="mobile-bar">
 <div class="mobile-bar-left">
 <button class="quiet icon-btn-inline" id="shelf-menu" type="button" aria-controls="shelf-panel" aria-expanded="false"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg><span>서가</span></button>
-<span class="app-version">v2.19</span>
+<span class="app-version">v2.20</span>
 <span id="mobile-current-category" class="mobile-current-category">전체 기록</span>
 </div>
 <div class="mobile-bar-right">
@@ -26,7 +27,7 @@
 </header>
 <button id="shelf-shade" class="shelf-shade" type="button" aria-label="서가 메뉴 닫기" hidden></button>
 <aside id="shelf-panel" class="sidebar" aria-label="서가 메뉴">
-<button type="button" class="brand brand-home-btn" id="brand-home" aria-label="WhiteBricks 홈으로 이동"><img class="brand-logo" src="./library-192.png?v=4" width="34" height="34" alt=""><div class="brand-text"><div class="brand-title-row"><span>WhiteBricks</span><span class="app-version">v2.19</span></div><small>READING ARCHIVE</small></div></button>
+<button type="button" class="brand brand-home-btn" id="brand-home" aria-label="WhiteBricks 홈으로 이동"><img class="brand-logo" src="./library-192.png?v=4" width="34" height="34" alt=""><div class="brand-text"><div class="brand-title-row"><span>WhiteBricks</span><span class="app-version">v2.20</span></div><small>READING ARCHIVE</small></div></button>
 <nav class="nav" id="views" aria-label="기록 보기"></nav>
 <section class="shelf-section"><div class="category-heading"><h2>주제별 서가</h2><button class="quiet" id="manage-categories" type="button">카테고리 관리</button></div><nav class="nav" id="shelves" aria-label="카테고리"></nav></section>
 <div class="sidebar-settings">
@@ -95,7 +96,7 @@
 <details class="mobile-help"><summary>모바일 앱 설치와 공유</summary>
 <button class="primary" id="install-app" type="button" hidden>앱 설치</button>
 <p id="install-status" role="status" hidden></p>
-<p><strong>Android Chrome</strong>에서 메뉴의 <b>앱 설치</b> 또는 <b>홈 화면에 추가 → 설치</b>를 선택하세요. X의 시스템 공유 메뉴에서 <b>나의 읽기 서가</b>를 선택하면 새 기록이 열립니다.</p>
+<p><strong>Android Chrome</strong>에서 메뉴의 <b>앱 설치</b> 또는 <b>홈 화면에 추가 → 설치</b>를 선택하세요. X의 시스템 공유 메뉴에서 <b>WhiteBricks</b>를 선택하면 새 기록이 열립니다.</p>
 <p><strong>iPhone</strong>은 Safari 공유 메뉴에서 홈 화면에 추가할 수 있습니다. X에서 링크를 복사하고 새 기록에서 붙여넣으세요.</p>
 <details><summary>iPhone 공유 단축어 설정</summary>
 <p>단축어 앱에서 <b>서가에 저장</b>을 만들고 <b>공유 시트에서 보기</b>를 켜세요. 입력 유형은 URL과 텍스트를 선택합니다.</p>
@@ -184,7 +185,7 @@
 </dialog>
 <dialog id="category-delete-dialog"><form method="dialog"><h2>카테고리 삭제</h2><p id="category-delete-copy"></p><button class="outline" value="cancel" autofocus>취소</button> <button class="primary" value="delete">삭제</button></form></dialog>
 <dialog id="photo-viewer" class="photo-viewer"><button class="quiet photo-viewer-close" type="button" id="close-photo-viewer">닫기</button><img id="photo-viewer-image" alt="첨부 사진 크게 보기"></dialog>
-<script src="install.js?v=1" defer></script>
+<script src="install.js?v=2" defer></script>
 <script src="drive-sync.js?v=14" defer></script>
 <script src="cloud-sync.js?v=3" defer></script>
 <script src="local-sync.js?v=5" defer></script>

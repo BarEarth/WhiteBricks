@@ -1,7 +1,7 @@
 {
   "id": "./",
-  "name": "나의 읽기 서가",
-  "short_name": "읽기 서가",
+  "name": "WhiteBricks",
+  "short_name": "WhiteBricks",
   "lang": "ko",
   "description": "X 게시물과 읽은 자료를 기록하는 개인 서가",
   "start_url": "./",

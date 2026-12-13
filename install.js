@@ -20,7 +20,7 @@
     try {
       const {outcome} = await prompt.prompt();
       status.textContent = outcome === 'accepted'
-        ? '설치 요청을 받았습니다. 홈 화면에서 나의 읽기 서가를 확인해 주세요.'
+        ? '설치 요청을 받았습니다. 홈 화면에서 WhiteBricks를 확인해 주세요.'
         : 'Chrome 메뉴의 홈 화면에 추가에서 다시 시도할 수 있습니다.';
     } catch {
       status.textContent = 'Chrome 메뉴에서 홈 화면에 추가를 선택해 주세요.';
@@ -31,7 +31,7 @@
   window.addEventListener('appinstalled',() => {
     installPrompt = null;
     button.hidden = true;
-    status.textContent = '나의 읽기 서가가 설치되었습니다.';
+    status.textContent = 'WhiteBricks가 설치되었습니다.';
     status.hidden = false;
   });
 
